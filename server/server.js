@@ -32,18 +32,26 @@ app.get("/", (req, res) => {
   res.send("API Running");
 });
 
-sequelize.sync()
-.then(() => {
+const PORT = process.env.PORT || 5000;
 
-  console.log("Database Synced");
-
-  app.listen(process.env.PORT, () => {
-
-    console.log(`Server running on port ${process.env.PORT}`);
+// TEST DATABASE CONNECTION
+sequelize.authenticate()
+  .then(() => {
+    console.log("MySQL Connected Successfully");
+  })
+  .catch((err) => {
+    console.error("Database Connection Error:", err);
   });
 
-})
-.catch(err => {
+// SYNC DATABASE & START SERVER
+sequelize.sync()
+  .then(() => {
+    console.log("Database Synced");
 
-  console.log(err);
-});
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("Sync Error:", err);
+  });
